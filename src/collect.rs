@@ -36,7 +36,9 @@ fn walk_items(file: &Path, items: &[Item], type_ctx: Option<&str>, out: &mut Vec
                 });
             }
             Item::Impl(ItemImpl {
-                self_ty, items: impl_items, ..
+                self_ty,
+                items: impl_items,
+                ..
             }) => {
                 let ty = type_name(self_ty);
                 for impl_item in impl_items {
