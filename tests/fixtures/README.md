@@ -17,6 +17,7 @@ methods declared in `impl` blocks.
 | `type2_renamed.rs` | Two functions with identical structure but different identifiers, parameter names, and integer literals (`scale_vec`, `shift_arr`). Plus an `impl` method (`Counter::tally`) that is a Type-2 copy of `tally_free` at top level. | Reported as Type-2 clones after identifier/literal normalization. |
 | `type3_gapped.rs` | Three variants of the same skeleton (a guarded accumulator loop) with one statement added (`with_log`), one statement reordered (`reordered`), and the original (`base`). Target pairwise Jaccard ~0.85–0.9. | All three should cluster at the default threshold (0.82). |
 | `negatives.rs` | Four structurally unrelated functions: a recursive tree traversal, a string formatter, a constant accessor, and a small state machine. | No pair should exceed the default threshold. |
+| `with_cfg_test.rs` | One production function plus an inline `#[cfg(test)] mod tests {}` block containing two would-be Type-1 clones. | Collector yields only the production function — the `#[cfg(test)]` module is skipped by default. |
 
 ## Counts
 
@@ -30,6 +31,7 @@ can rely on a stable fixture surface area.
 | `type2_renamed.rs` | 4 |
 | `type3_gapped.rs` | 3 |
 | `negatives.rs` | 4 |
+| `with_cfg_test.rs` | 1 (the inline `#[cfg(test)]` module's two fns are skipped) |
 
 If a future fixture edit changes the candidate count, update both this
 table and `tests/fixtures_smoke.rs`.

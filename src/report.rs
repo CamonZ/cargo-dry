@@ -39,6 +39,10 @@ pub struct ReportConfig {
     pub threshold: f64,
     pub min_lines: usize,
     pub min_nodes: usize,
+    /// Raw `--exclude` glob patterns as supplied by the user, in input
+    /// order. Stored as strings (not the compiled `GlobSet`) so JSON
+    /// consumers see what the user typed and can reproduce the run.
+    pub excludes: Vec<String>,
 }
 
 impl From<&SimilarityConfig> for ReportConfig {
@@ -47,6 +51,7 @@ impl From<&SimilarityConfig> for ReportConfig {
             threshold: cfg.threshold,
             min_lines: cfg.min_lines,
             min_nodes: cfg.min_nodes,
+            excludes: Vec::new(),
         }
     }
 }
@@ -112,6 +117,20 @@ pub fn build_report(
     debt_report: &DebtReport,
     cfg: &SimilarityConfig,
 ) -> Report {
+    build_report_with_excludes(items, classes, debt_report, cfg, &[])
+}
+
+/// Same as [`build_report`] but carries the raw `--exclude` patterns
+/// through into [`ReportConfig::excludes`]. Kept as a separate entry
+/// point so existing callers (and tests) don't need updating; the
+/// pipeline in `main.rs` calls this one.
+pub fn build_report_with_excludes(
+    items: &[(Candidate, Fingerprints)],
+    classes: &[CloneClass],
+    debt_report: &DebtReport,
+    cfg: &SimilarityConfig,
+    excludes: &[String],
+) -> Report {
     debug_assert_eq!(
         classes.len(),
         debt_report.per_class.len(),
@@ -132,8 +151,11 @@ pub fn build_report(
         denominator: debt_report.denominator,
     };
 
+    let mut config = ReportConfig::from(cfg);
+    config.excludes = excludes.to_vec();
+
     Report {
-        config: ReportConfig::from(cfg),
+        config,
         summary,
         clusters,
     }
@@ -352,6 +374,39 @@ mod tests {
     }
 
     #[test]
+    fn build_report_with_excludes_records_raw_patterns_in_config() {
+        let items = synth_items(&[("a", 5)]);
+        let debt_report = DebtReport {
+            ratio: 0.0,
+            total_abstractable_mass: 0.0,
+            denominator: 0.0,
+            per_class: vec![],
+        };
+        let excludes = vec!["**/fixtures/**".to_string(), "vendor/*.rs".to_string()];
+        let report = build_report_with_excludes(
+            &items,
+            &[],
+            &debt_report,
+            &SimilarityConfig::default(),
+            &excludes,
+        );
+        assert_eq!(report.config.excludes, excludes);
+    }
+
+    #[test]
+    fn build_report_default_entry_point_yields_empty_excludes() {
+        let items = synth_items(&[("a", 5)]);
+        let debt_report = DebtReport {
+            ratio: 0.0,
+            total_abstractable_mass: 0.0,
+            denominator: 0.0,
+            per_class: vec![],
+        };
+        let report = build_report(&items, &[], &debt_report, &SimilarityConfig::default());
+        assert!(report.config.excludes.is_empty());
+    }
+
+    #[test]
     fn build_report_empty_classes_yields_empty_clusters() {
         let items = synth_items(&[("a", 5), ("b", 5)]);
         let debt_report = DebtReport {
@@ -374,6 +429,7 @@ mod tests {
                 threshold: 0.7,
                 min_lines: 4,
                 min_nodes: 20,
+                excludes: Vec::new(),
             },
             summary: ReportSummary {
                 total_candidates: 3,
@@ -403,6 +459,7 @@ mod tests {
                 threshold: 0.7,
                 min_lines: 4,
                 min_nodes: 20,
+                excludes: Vec::new(),
             },
             summary: ReportSummary {
                 total_candidates: 2,
@@ -451,6 +508,7 @@ mod tests {
                 threshold: 0.7,
                 min_lines: 4,
                 min_nodes: 20,
+                excludes: Vec::new(),
             },
             summary: ReportSummary {
                 total_candidates: 2,
