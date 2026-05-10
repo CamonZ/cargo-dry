@@ -9,3 +9,4 @@ pub mod collect;
 pub mod fingerprint;
 pub mod normalize;
 pub mod scan;
+pub mod similarity;
