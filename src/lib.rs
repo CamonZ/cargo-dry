@@ -7,6 +7,7 @@
 
 pub mod cluster;
 pub mod collect;
+pub mod debt;
 pub mod fingerprint;
 pub mod normalize;
 pub mod scan;
