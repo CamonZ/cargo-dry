@@ -255,10 +255,10 @@ fn json_negatives_emits_empty_clusters_array_and_zero_ratio() {
 #[test]
 fn cli_binary_emits_a_text_report_for_type3_fixture() {
     // Drives the compiled `cargo-dry` binary against a single fixture
-    // file. We override --threshold to 0.70 to match the library's
-    // `SimilarityConfig::default()` so the type-3 clones cluster (the
-    // CLI default is 0.82, above the 0.7273 floor of the type-3
-    // intra-class scores).
+    // file. The CLI default (0.70) matches the calibrated
+    // `SimilarityConfig::default()` and clears the 0.7273 floor of the
+    // type-3 intra-class scores, so all three type-3 clones cluster
+    // without an explicit --threshold override.
     //
     // Using `assert_cmd` would be nicer ergonomically but adding a
     // dev-dependency just for one invocation is overkill — std's

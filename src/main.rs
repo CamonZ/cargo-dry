@@ -23,7 +23,7 @@ struct Cli {
     paths: Vec<PathBuf>,
 
     /// Minimum structural similarity score to report.
-    #[arg(long, default_value_t = 0.82)]
+    #[arg(long, default_value_t = 0.70)]
     threshold: f64,
 
     /// Minimum source lines in a candidate item.

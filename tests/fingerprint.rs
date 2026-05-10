@@ -356,7 +356,7 @@ fn negative_fixtures_have_low_pairwise_overlap() {
             )
         })
         .collect();
-    // Every pair must stay well below the 0.82 default threshold.
+    // Every pair must stay well below the 0.70 default threshold.
     // We pick a generous ceiling (0.5) — the negative fixtures are
     // deliberately structurally unrelated so this is loose enough to
     // be insensitive to small fingerprinting tweaks but tight enough
