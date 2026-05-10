@@ -6,4 +6,5 @@
 //! shelling out to the compiled binary.
 
 pub mod collect;
+pub mod normalize;
 pub mod scan;
