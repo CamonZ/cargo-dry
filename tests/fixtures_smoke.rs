@@ -187,8 +187,25 @@ fn every_fixture_parses_and_has_a_candidate() {
         "type2_renamed.rs",
         "type3_gapped.rs",
         "negatives.rs",
+        "with_cfg_test.rs",
     ] {
         let items = load(name);
         assert!(!items.is_empty(), "fixture {name} produced zero candidates");
     }
+}
+
+#[test]
+fn cfg_test_module_bodies_are_skipped_by_default() {
+    // The `with_cfg_test.rs` fixture defines one production function
+    // and two functions inside `#[cfg(test)] mod tests { ... }` that
+    // would otherwise tokenize as a Type-1 clone pair. The collector
+    // must yield only the production function.
+    let items = load("with_cfg_test.rs");
+    assert_eq!(
+        names(&items),
+        vec!["production_only"],
+        "candidates from with_cfg_test.rs must exclude the inline cfg(test) module's fns",
+    );
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0].name, "production_only");
 }
