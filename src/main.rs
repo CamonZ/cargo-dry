@@ -1,9 +1,7 @@
 use anyhow::{Context, Result};
+use cargo_dry::{collect, scan};
 use clap::Parser;
 use std::path::PathBuf;
-
-mod collect;
-mod scan;
 
 #[derive(Parser, Debug)]
 #[command(
